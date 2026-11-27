@@ -613,6 +613,17 @@ fieldset.campo { border: none; min-width: 0; }
   margin-top: -8px;
 }
 .errore:empty { display: none; }
+.esito {
+  color: var(--glicine-scuro);
+  font-style: italic; font-size: 16px;
+  text-align: center;
+  margin-top: -6px;
+}
+.esito:empty { display: none; }
+.trappola {
+  position: absolute; left: -9999px;
+  width: 1px; height: 1px; overflow: hidden;
+}
 
 /* ---- Chiusura ---- */
 .chiusura {
@@ -839,12 +850,18 @@ fieldset.campo { border: none; min-width: 0; }
         <textarea id="rsvp-note" rows="2" placeholder="Allergie, intolleranze, bambini…"></textarea>
       </div>
 
+      <div class="trappola" aria-hidden="true">
+        <label for="rsvp-sito">Sito web</label>
+        <input type="text" id="rsvp-sito" tabindex="-1" autocomplete="off">
+      </div>
+
       <p class="errore" id="rsvp-errore" role="alert"></p>
 
       <button type="submit" class="bottone bottone-pieno">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 0 0 3.7 16.9L2.3 21.7l4.9-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.8 2c0 1.2.9 2.3 1 2.5.1.2 1.7 2.6 4.2 3.7 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.4z"/></svg>
         Invia su WhatsApp
       </button>
+      <p class="esito" id="rsvp-esito" role="status"></p>
     </form>
   </section>
 
@@ -881,6 +898,9 @@ const EVENTO = {
   // Numero WhatsApp dei genitori, con prefisso e senza "+" (es. '393331234567').
   // Se vuoto, WhatsApp chiede a chi mandare il messaggio.
   telefonoRsvp: '393486272995',
+  // Indirizzo dell'app web Apps Script che scrive le presenze nel Google Sheet (finisce con /exec).
+  // Se vuoto, le conferme arrivano solo via WhatsApp.
+  urlPresenze: 'https://script.google.com/macros/s/AKfycbzLlKuS54CjcdyMY8PYe-9o4Jmtkh8dLcgzZbrPAUeai-Z78iGxu2Bk2xaQLm7OA9Sb/exec',
   rsvpGiorniPrima: 21
 };
 
@@ -1313,7 +1333,25 @@ document.getElementById('cal-ics').addEventListener('click', function(){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
 });
 
-/* ---------- 7. RSVP VIA WHATSAPP ---------- */
+/* ---------- 7. RSVP: GOOGLE SHEET + WHATSAPP ---------- */
+const esito = document.getElementById('rsvp-esito');
+
+/* Salva la risposta nel Google Sheet. keepalive la fa arrivare anche se intanto si apre WhatsApp. */
+function registraPresenza(dati){
+  if(!EVENTO.urlPresenze) return;
+  esito.textContent = '';
+  // Corpo come testo semplice: così il browser non chiede permessi preliminari (CORS) ad Apps Script
+  fetch(EVENTO.urlPresenze, { method: 'POST', body: JSON.stringify(dati), keepalive: true })
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      if(!r.ok) throw new Error(r.errore || 'errore');
+      esito.textContent = 'Grazie! La tua risposta è stata registrata.';
+    })
+    .catch(function(){
+      esito.textContent = 'Non siamo riusciti a registrare la risposta, ma il messaggio WhatsApp basta.';
+    });
+}
+
 const modulo = document.getElementById('modulo-rsvp');
 const campoPersone = document.getElementById('campo-persone');
 const outPersone = document.getElementById('persone');
@@ -1351,6 +1389,15 @@ modulo.addEventListener('submit', function(e){
   }
   if(note) testo += '\nNote: ' + note;
 
+  registraPresenza({
+    nome: nome,
+    presenza: modulo.presenza.value,
+    persone: modulo.presenza.value === 'si' ? persone : 0,
+    note: note,
+    sito: document.getElementById('rsvp-sito').value
+  });
+
+  // window.open va chiamato subito nel clic, altrimenti il telefono blocca l'apertura di WhatsApp
   window.open('https://wa.me/' + EVENTO.telefonoRsvp.replace(/\D/g, '') + '?text=' + encodeURIComponent(testo), '_blank', 'noopener');
 });
 
