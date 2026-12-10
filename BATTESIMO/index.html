@@ -1180,6 +1180,26 @@ btnAudio.addEventListener('click', function(){
   }
 });
 
+// Quando si esce dalla pagina (altra scheda, app chiusa, schermo spento) la musica si ferma
+// e riparte al ritorno, ma solo se stava suonando: se l'ospite l'aveva spenta resta spenta.
+var musicaSospesa = false;
+function sospendiMusica(){
+  if(!bgm.paused){ musicaSospesa = true; bgm.pause(); }
+}
+function riprendiMusica(){
+  if(!musicaSospesa) return;
+  musicaSospesa = false;
+  try {
+    var p = bgm.play();
+    if(p && p.catch) p.catch(function(){ btnAudio.classList.add('silenzioso'); });
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden) sospendiMusica(); else riprendiMusica();
+});
+window.addEventListener('pagehide', sospendiMusica);
+window.addEventListener('pageshow', function(){ if(!document.hidden) riprendiMusica(); });
+
 /* ---------- 3. GHIRLANDE DI ROSELLINE E NEBBIOLINA (disegnate in SVG) ---------- */
 const NS = 'http://www.w3.org/2000/svg';
 
