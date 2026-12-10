@@ -1175,22 +1175,47 @@ busta.addEventListener('keydown', function(e){
 });
 
 /* ---------- 2. GESTIONE MUSICA ---------- */
-function avviaMusica(){
-  bgm.volume = 0.65;
+// Su Android il dito che tocca lo schermo (pointerdown) non basta ancora a far suonare la pagina:
+// il permesso arriva quando il dito si stacca. Se il primo tentativo viene rifiutato,
+// si riprova al rilascio dello stesso tocco (o al tocco successivo), finché la musica non parte.
+var EVENTI_RIPROVA = ['pointerup', 'touchend', 'click'];
+var sceltaOspite = false;   // l'ospite ha usato il pulsante: si rispetta la sua scelta
+
+function suonaMusica(){
   var p = bgm.play();
   if(p && typeof p.then === 'function'){
     p.then(function(){
+      fermaRiprova();
       btnAudio.classList.add('pronto');
       btnAudio.classList.remove('silenzioso');
     }).catch(function(){
       btnAudio.classList.add('pronto','silenzioso');
     });
   } else {
+    fermaRiprova();
     btnAudio.classList.add('pronto');
   }
 }
 
+function riprova(e){
+  if(sceltaOspite || !bgm.paused || document.hidden) return;
+  if(e && e.target && btnAudio.contains(e.target)) return;   // ci pensa il pulsante
+  try { suonaMusica(); } catch(e){}
+}
+function fermaRiprova(){
+  EVENTI_RIPROVA.forEach(function(t){ document.removeEventListener(t, riprova); });
+}
+
+function avviaMusica(){
+  bgm.volume = 0.65;
+  // In ascolto subito: il rilascio del dito può arrivare prima che il primo tentativo fallisca
+  EVENTI_RIPROVA.forEach(function(t){ document.addEventListener(t, riprova); });
+  suonaMusica();
+}
+
 btnAudio.addEventListener('click', function(){
+  sceltaOspite = true;
+  fermaRiprova();
   if(bgm.paused){
     try {
       var p = bgm.play();
