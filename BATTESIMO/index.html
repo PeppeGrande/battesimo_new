@@ -428,6 +428,17 @@ section {
 
 .intestazione { text-align: center; margin-bottom: 34px; }
 
+/* Passo biblico tra la prima schermata e il conto alla rovescia */
+.citazione { text-align: center; padding: 56px 32px 20px; }
+.citazione blockquote p {
+  margin: 26px auto 18px;
+  font-style: italic; font-weight: 400;
+  font-size: clamp(25px, 7vw, 31px);
+  line-height: 1.35;
+  color: var(--inchiostro);
+}
+.citazione .etichetta { color: #8A6420; }
+
 .etichetta {
   font-family: var(--capitali);
   font-size: 11px; letter-spacing: .38em; text-transform: uppercase;
@@ -848,6 +859,15 @@ fieldset.campo { border: none; min-width: 0; }
 
     <div class="scorri" aria-hidden="true">Scorri<span></span></div>
     <button id="salta" type="button">Salta</button>
+  </section>
+
+  <!-- ── PASSO BIBLICO ── -->
+  <section class="citazione rivela">
+    <div class="ornamento"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 7.5 7.5 12 2 12c5.5 0 10 4.5 10 10 0-5.5 4.5-10 10-10-5.5 0-10-4.5-10-10z" fill="#B48C3E"/></svg><i></i></div>
+    <blockquote>
+      <p>«Un solo Signore,<br>una sola fede,<br>un solo battesimo»</p>
+    </blockquote>
+    <p class="etichetta">Efesini 4,5</p>
   </section>
 
   <!-- ── CONTO ALLA ROVESCIA ── -->
