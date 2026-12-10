@@ -354,11 +354,27 @@ body.scritte .ghirlanda { opacity: 1; transform: none; }
   color: var(--grigio);
 }
 
-.madrina-hero {
-  margin-top: 22px;
-  font-style: italic; font-weight: 400;
-  font-size: clamp(19px, 5vw, 22px);
-  color: var(--inchiostro);
+.madrina-hero { margin-top: 20px; }
+/* Stessa lamina d'oro del nome di Megan, in piccolo */
+.madrina-hero span {
+  display: inline-block;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(38px, 10.5vw, 48px);
+  line-height: 1.2;
+  padding: 0 .15em;
+  color: #8A6420;   /* riserva: oro scuro se il browser non sa colorare il testo con la lamina */
+  filter: drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 2px 4px rgba(150, 110, 40, .2));
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .madrina-hero span {
+    background: var(--lamina);
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+            background-clip: text;
+    color: transparent;
+    animation: luccichio 7s ease-in-out infinite;
+  }
 }
 .madrina-hero small {
   display: block;
@@ -777,7 +793,7 @@ fieldset.campo { border: none; min-width: 0; }
 #audio-btn.silenzioso .muto { display: block; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pendente, .nebbia, .rosa-viva, .nome, .scorri span::after { animation: none !important; }
+  .pendente, .nebbia, .rosa-viva, .nome, .madrina-hero span, .scorri span::after { animation: none !important; }
   .rivela > *, .hero-testo > *, .ghirlanda, .arco img { transition: none !important; }
   .hero-video, #salta { display: none !important; }
   #petali { display: none; }
@@ -824,7 +840,7 @@ fieldset.campo { border: none; min-width: 0; }
       </div>
       <p class="data-hero" id="data-hero">&nbsp;</p>
       <p class="luogo-hero">Duomo di Casertavecchia</p>
-      <p class="madrina-hero"><small>Madrina</small>Melania Vitale</p>
+      <p class="madrina-hero"><small>Madrina</small><span>Melania Vitale</span></p>
     </div>
 
     <div class="scorri" aria-hidden="true">Scorri<span></span></div>
