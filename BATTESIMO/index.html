@@ -285,6 +285,7 @@ body.scritte .hero-testo > :nth-child(2) { transition-delay: .45s; }
 body.scritte .hero-testo > :nth-child(3) { transition-delay: .85s; }
 body.scritte .hero-testo > :nth-child(4) { transition-delay: 1.1s; }
 body.scritte .hero-testo > :nth-child(5) { transition-delay: 1.3s; }
+body.scritte .hero-testo > :nth-child(6) { transition-delay: 1.6s; }
 
 .ghirlanda {
   opacity: 0;
@@ -351,6 +352,21 @@ body.scritte .ghirlanda { opacity: 1; transform: none; }
   letter-spacing: .3em;
   text-transform: uppercase;
   color: var(--grigio);
+}
+
+.madrina-hero {
+  margin-top: 22px;
+  font-style: italic; font-weight: 400;
+  font-size: clamp(19px, 5vw, 22px);
+  color: var(--inchiostro);
+}
+.madrina-hero small {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--capitali); font-style: normal;
+  font-size: clamp(9.5px, 2.6vw, 11px);
+  letter-spacing: .3em; text-transform: uppercase;
+  color: var(--glicine-scuro);
 }
 
 .scorri {
@@ -808,6 +824,7 @@ fieldset.campo { border: none; min-width: 0; }
       </div>
       <p class="data-hero" id="data-hero">&nbsp;</p>
       <p class="luogo-hero">Duomo di Casertavecchia</p>
+      <p class="madrina-hero"><small>Madrina</small>Melania Vitale</p>
     </div>
 
     <div class="scorri" aria-hidden="true">Scorri<span></span></div>
